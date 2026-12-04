@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reaper-scripts: ReaScripts for REAPER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--surface:#f5f5f4;--ink:#0a0a0a;--mid:#444440;--muted:#6f6f68;--faint:#e8e8e4;--line:#e0e0dc;--radius:10px;color-scheme:light}
+[data-theme=dark]{--bg:#0d0d0d;--surface:#161616;--ink:#f0f0ec;--mid:#a4a49d;--muted:#77776f;--faint:#232320;--line:#2a2a26;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:15px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s;min-height:100vh}
+.wrap{max-width:1088px;margin:0 auto;padding:0 24px 100px}
+.top{display:flex;justify-content:flex-end;padding:18px 0 0}
+.ctrl{font:400 10px/1 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--muted);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+.ctrl:hover{color:var(--ink);border-color:var(--muted)}
+h1,h2,h3{font-family:'DM Sans',system-ui,sans-serif;line-height:1.15}
+h1{font-size:clamp(40px,7vw,68px);font-weight:700;letter-spacing:-.03em;text-transform:uppercase;margin:0 0 12px;line-height:1}
+h1 .dim{color:var(--muted)}
+h2{font-size:1.6rem;font-weight:600;letter-spacing:-.025em;margin:.5rem 0 .6rem}
+h3{font:500 10px/1.2 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:1.8rem 0 .6rem}
+.hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px;margin:36px 0 0}
+.hero>div:first-child{flex:1 1 380px}
+.lead{font-size:1rem;color:var(--mid);max-width:58ch;margin:0 0 .6rem}
+.hero p:not(.lead){color:var(--mid);max-width:58ch;font-size:.93rem;margin:0}
+.demo{max-width:600px;margin:1.4rem 0 .4rem;display:grid;grid-template-columns:200px 1fr;gap:18px;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);font:400 10px/1.4 'IBM Plex Mono',monospace;color:var(--muted)}
+.dl{display:flex;flex-direction:column;align-items:center;gap:8px}
+.demo svg{width:200px;display:block}
+#circ{height:200px}
+#pat{letter-spacing:.14em;color:var(--mid);word-break:break-all;text-align:center;max-width:200px;min-height:1.4em}
+#pat.err{color:var(--ink);letter-spacing:0}
+#ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-content:flex-start;min-width:0}
+.r{display:flex;align-items:center;gap:8px;letter-spacing:.06em;flex:1 1 100%;min-width:0}
+.r.c{flex:0 0 auto;cursor:pointer}
+.r span{width:40px;flex:none}.r.c span{width:auto}
+.r input[type=range]{flex:1;min-width:0;accent-color:var(--ink)}
+.r input[type=checkbox]{accent-color:var(--ink);margin:0}
+.r output{min-width:3ch;text-align:right;color:var(--ink)}
+.r select,.r input[type=text]{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+[hidden]{display:none!important}
+.on{fill:var(--ink)}.off{fill:var(--muted)}.ring{fill:none;stroke:var(--line)}
+.poly{fill:none;stroke:var(--ink);stroke-width:1.25;opacity:.55}
+.cell{fill:var(--ink)}.empty{fill:var(--faint)}.pick{fill:none;stroke:var(--ink)}
+.lbl{fill:var(--muted);font:8px 'IBM Plex Mono',monospace}.hit{fill:transparent;cursor:pointer}
+@media(max-width:560px){.demo{grid-template-columns:1fr}.dl{align-items:center}}
+a{color:var(--ink);text-decoration-color:var(--muted);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+code,kbd{font:400 .85em 'IBM Plex Mono',ui-monospace,monospace;background:var(--faint);padding:.12em .4em;border-radius:4px}
+main{min-height:90vh}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;flex-wrap:wrap;gap:5px;margin:20px 0 0;padding:12px 0;border-bottom:1px solid var(--line)}
+.nav-pill{white-space:nowrap;font:400 10px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mid);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:9px 16px;transition:color .15s,border-color .15s,background .15s}
+.nav-pill:hover{color:var(--ink);border-color:var(--muted);background:var(--surface)}
+.nav-pill.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.p{border:1px solid var(--line);border-radius:var(--radius);padding:32px 30px 26px;margin:24px 0 0}
+.js section.p{display:none}.js section.p.on{display:block}
+section.p>p{color:var(--mid);max-width:66ch;font-size:.93rem}
+.tag{display:inline-block;font:400 9px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;padding:5px 9px;border-radius:4px;background:var(--faint);color:var(--mid)}
+.btn{display:inline-block;background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;text-decoration:none;font:500 11px/1.2 'IBM Plex Mono',monospace;letter-spacing:.06em;margin:.5rem .5rem .5rem 0;border:1px solid var(--ink);transition:background .15s,color .15s}
+.btn.o{background:none;color:var(--ink)}.btn.o:hover{background:var(--ink);color:var(--bg)}
+.btn.s{padding:7px 12px;margin:0 .3rem 0 0;font-size:10px}
+.btn:hover{background:none;color:var(--ink)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible,.nav-pill:focus-visible,.ctrl:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+details{border-top:1px solid var(--line);margin-top:1.4rem;padding-top:.5rem}
+summary{cursor:pointer;font:500 11px/1.2 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;padding:.7rem 0;color:var(--mid)}
+details[open]>summary,summary:hover{color:var(--ink)}
+details p{color:var(--mid);max-width:72ch;font-size:.93rem}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:.8rem 0}
+table{border-collapse:collapse;width:100%;font-size:.88rem;margin:0}
+th,td{text-align:left;padding:.6rem .9rem;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{font:500 9px/1.2 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:var(--surface)}
+td{color:var(--mid)}td:first-child{white-space:nowrap;font-weight:600;color:var(--ink)}
+ul,ol{padding-left:1.3rem;color:var(--mid);max-width:72ch;font-size:.93rem}li{margin:.3rem 0}
+li b,p b{color:var(--ink);font-weight:600}
+.note{border:1px solid var(--line);background:var(--surface);border-radius:var(--radius);padding:.8rem 1rem;color:var(--mid);font-size:.9rem;margin:1.2rem 0;max-width:72ch}
+@media(max-width:560px){section.p{padding:24px 18px}nav{flex-wrap:nowrap;overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><button class="ctrl" id="theme" aria-label="Toggle light and dark theme">☀</button></div>
+<main>
+<div class="hero">
+<div>
+<h1>reaper<span class="dim"> scripts</span></h1>
+<p class="lead">Experiments with ReaScript, REAPER's scripting layer for editing projects. Each script is a single file you can load as an action.</p>
+<p>This is a personal playground, so expect rough edges. Ideas and bug reports are welcome: open an issue if something behaves wrong.</p>
+</div>
+</div>
+<nav aria-label="Sections"><a class="nav-pill" href="#install">Install</a><a class="nav-pill" href="#download">Download</a><a class="nav-pill" href="#rhythmlab">rhythmlab</a><a class="nav-pill" href="#dev">Dev notes</a></nav>
+
+<section id="install" class="p">
+<h2>Install</h2>
+<ol>
+<li>Install <b>ReaImGui</b> from ReaPack: <b>Extensions &gt; ReaPack &gt; Browse packages</b>, search for ReaImGui, install, restart REAPER.</li>
+<li>In REAPER, open <b>Options &gt; Show REAPER resource path in explorer/finder</b>.</li>
+<li>Copy the <code>.lua</code> file into the <code>Scripts</code> folder (or a subfolder of it).</li>
+<li>Open <b>Actions &gt; Show action list</b>, press <b>New action &gt; Load ReaScript</b> and choose the file.</li>
+<li>Run the action. Put it on a toolbar or bind a key if you use it often.</li>
+</ol>
+<p class="note">Scripts that need ReaImGui show a message and stop when it is missing. Settings are stored in REAPER's extended state, so they survive restarts without touching your project files.</p>
+</section>
+
+<section id="download" class="p">
+<span class="tag">Download</span>
+<h2>Download</h2>
+<p>Get every script at once, or pick single files. After downloading, follow the Install steps.</p>
+<a class="btn" href="https://github.com/sivabenepoivediamo/reaper-scripts/archive/refs/heads/main.zip">Download all (ZIP)</a><a class="btn o" href="https://github.com/sivabenepoivediamo/reaper-scripts">Open the repository</a>
+<h3>Single files</h3>
+<div class="tw"><table>
+<tr><th>Script</th><th>Language</th><th>File</th></tr>
+<tr><td>rhythmlab</td><td>Lua + ReaImGui</td><td><a class="btn s" href="https://github.com/sivabenepoivediamo/reaper-scripts/raw/main/rhythmlab.lua">Download</a><a class="btn s o" href="https://github.com/sivabenepoivediamo/reaper-scripts/blob/main/rhythmlab.lua">View source</a></td></tr>
+</table></div>
+<p class="note">If a file opens as text in the browser, use Save link as, and keep the <code>.lua</code> extension.</p>
+</section>
+
+<section id="rhythmlab" class="p">
+<span class="tag">Lua + ReaImGui</span>
+<h2>rhythmlab</h2>
+<p>A modular rhythm pattern generator that writes MIDI items. Build a cyclic pattern on a circle with Euclidean, Clough-Douthett, Deep Rhythm, Tihai or Grid generators, shape it with transforms, swing and nested tuplets, and write it as notes. Two more independent grids turn the same kind of structure into velocities and automation. A port of the <a href="https://sivabenepoivediamo.github.io/rhythmlab/">rhythmlab web app</a> (<a href="https://github.com/sivabenepoivediamo/rhythmlab">source</a>), which I developed and refined before writing this script. The generators, transforms, grid stages and tuplet model come from it.</p>
+<a class="btn" href="https://github.com/sivabenepoivediamo/reaper-scripts/raw/main/rhythmlab.lua">Download rhythmlab.lua</a><a class="btn o" href="https://sivabenepoivediamo.github.io/rhythmlab/">Open the web app</a><a class="btn o" href="https://github.com/sivabenepoivediamo/rhythmlab">Web app source</a>
+<p class="note">Requires <b>ReaImGui</b> (ReaPack &gt; Browse packages &gt; ReaImGui). In <b>Live</b> mode, on by default, the selected item(s) are rewritten every time you move a parameter.</p>
+
+<div class="demo" aria-label="Rhythm generator preview">
+<div class="dl"><svg id="circ" viewBox="-110 -110 220 220" role="img" aria-label="Rhythm circle"></svg><div id="pat"></div><svg id="stg" aria-label="Grid stages"></svg></div>
+<div id="ctl"></div>
+</div>
+<details open><summary>User manual</summary>
+<h3>Quick start</h3>
+<ol><li>Select a MIDI item, or a track if you want a new item.</li><li>Open a generator tab, set <b>n</b> and <b>k</b> and watch the circle.</li><li>Add tuplets on the circle, and swing if you like.</li><li>Press <b>Write</b> (or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>), or leave <b>Live</b> on and just edit.</li></ol>
+<h3>The pipeline</h3>
+<p>A pattern is a cycle of <b>n</b> steps, each an onset or a rest, counted from 0 at the top of the circle, clockwise. It passes through five stages and the circle always shows the result: <b>generator</b>, <b>transforms</b>, <b>tuplets</b>, <b>swing</b>, then <b>writing</b>, where the cycle is repeated as MIDI notes with an optional velocity grid and automation lane.</p>
+<h3>Generators</h3>
+<div class="tw"><table>
+<tr><th>Generator</th><th>Parameters</th><th>What it does</th></tr>
+<tr><td>Euclidean</td><td>n, k</td><td>Spreads k onsets as evenly as possible over n steps.</td></tr>
+<tr><td>Clough-Douthett</td><td>n, k</td><td>The maximally even set of k onsets in n steps, at positions floor(i x n / k).</td></tr>
+<tr><td>Deep Rhythm</td><td>n, k, m</td><td>Onsets at i x m (mod n) for i below k.</td></tr>
+<tr><td>Tihai</td><td>n, m</td><td>m equal groups of onsets separated by equal gaps of rests, fitting exactly n steps. <b>Pseudo-tihai</b> accepts the nearest shorter tihai padded with onsets when no exact one exists.</td></tr>
+<tr><td>Grid</td><td>base, n, k, m, grouping</td><td>A base pattern filled in stages (see below).</td></tr>
+</table></div>
+<p>Steps go from 1 to 128 and k never exceeds n. Transforms: <b>Mode</b> rotates the interval structure and keeps the onset count, <b>Rotation</b> shifts the pattern, <b>Complement</b> swaps onsets and rests, <b>Reverse</b> plays it backwards. <b>Swing</b> (0 to 100) delays every second onset towards the next one, by up to half the gap.</p>
+<h3>Grid and stages</h3>
+<p>The Grid starts from a <b>base algorithm</b> (Subdiv, Euclidean, Clough-Douthett, Deep Rhythm or Tihai) and a <b>grouping vector</b> such as <code>3, 2</code> (comma separated, values above 0).</p>
+<ul>
+<li><b>Stage 0</b> is the base pattern.</li>
+<li>With more than one grouping value, the next stage marks the start of every group, laid end to end along the cycle.</li>
+<li>Each later stage puts one new onset in the middle of every run of rests (<b>Left</b> favours the left side of an even run) until no rest is left.</li>
+</ul>
+<p>Every onset remembers the stage that created it. Click a row of the <b>stage matrix</b>, which shows all stages at once, to play that stage. On the circle, early-stage onsets are drawn larger. <b>Irregularity</b> moves the odd-sized group of the Subdiv base.</p>
+<h3>Tuplets</h3>
+<ol>
+<li>Click two steps on the circle to mark a span. It can wrap around the end of the cycle. <kbd>Esc</kbd> cancels a half-made selection.</li>
+<li>In the editor, <b>Divide into</b> (2 to 64) sets the slots, <b>Pattern</b> fills them (All onsets, Euclidean, Clough-Douthett, Deep Rhythm, Tihai or Grid) and <b>Swing</b> belongs to the span.</li>
+<li><b>Override base onsets</b> (on by default) silences the base onsets inside the span. They are drawn as rings.</li>
+<li>Click an arc or its number to edit a tuplet later.</li>
+</ol>
+<p>To nest, click two boundary points on the same arc, or use <b>Nest by numbers</b> in the editor or <b>Add by step numbers</b> in the left column. <b>&lt; Parent tuplet</b> goes up one level. <b>Cancel</b> restores the tuplet as it was, <b>Done</b> keeps it and <b>Remove</b> deletes it. Tuplets cannot overlap, and one outside the cycle is dropped when you change the number of steps.</p>
+<h3>Dynamics</h3>
+<p>An independent grid with all the Grid controls and its own <b>Step</b> (same as the notes, or 1/32 to 1/2) drives note velocity. The curve maps the stage under each note to a level: left is stage 1, right is the last stage, up is full level. Notes on a rest of the dynamics grid use the right edge. Velocity is <b>Velocity</b> x level, from 1 to 127.</p>
+<h3>Curve editor</h3>
+<p>Click to add a point, drag to move it, right-click a point to remove it. Presets: Classic, Linear, Fast drop, Slow drop, Flat. <b>Smooth between points</b> rounds the segments and <b>Invert</b> flips the curve. The same editor is used for the automation curve.</p>
+<h3>Automation</h3>
+<p>Another independent grid, with its own curve and step, prints a lane. Each grid onset becomes a value: stage, curve, range set by <b>Min</b> and <b>Max</b>, plus <b>Offset</b>. It works with any note generator and is only written over the range the notes cover.</p>
+<div class="tw"><table>
+<tr><th>Destination</th><th>Result</th></tr>
+<tr><td>MIDI CC</td><td>Control change on the output channel. CC number 0 to 127.</td></tr>
+<tr><td>MIDI pitch bend</td><td>Pitch bend events.</td></tr>
+<tr><td>MIDI channel pressure</td><td>Channel aftertouch events.</td></tr>
+<tr><td>Track envelope / FX parameter</td><td>Points on any track envelope.</td></tr>
+</table></div>
+<ul>
+<li><b>Follow selected envelope</b> (default) targets the envelope selected in the arrange view. The last one stays when you deselect.</li>
+<li><b>Use last touched FX parameter:</b> touch a plugin parameter and press the button. The envelope is created, shown and pinned. Track FX only.</li>
+<li><b>Point shape:</b> Square (hold value), Linear or Smooth.</li>
+<li><b>Min</b> and <b>Max</b> use the destination's own units (dB for volume envelopes). Min above Max inverts the lane.</li>
+<li><b>Replace data in range</b> clears the lane first. Always on in Live mode.</li>
+</ul>
+<p>If the destination is not ready (no envelope selected, say) the notes are still written and the status line says what was skipped.</p>
+<h3>Writing to MIDI</h3>
+<ul>
+<li><b>Write to selected MIDI item(s)</b> and <b>Create new MIDI item</b> (on the selected track, at the edit cursor or over the time selection).</li>
+<li><b>Repetitions</b> with a length mode: repeat N times and keep the item length, repeat N times and resize the item (default), or fill the whole item.</li>
+<li><b>Live</b> removes only the notes it wrote itself and adds one undo step once you stop editing.</li>
+<li><b>Existing notes:</b> keep, remove notes of the pitch (default), or remove all.</li>
+</ul>
+<h3>Controls</h3>
+<div class="tw"><table>
+<tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+<tr><td>Repetitions</td><td>1 to 4096</td><td>How many times the cycle repeats.</td></tr>
+<tr><td>Step</td><td>1/32 to 1/2</td><td>Duration of one pattern step.</td></tr>
+<tr><td>Live</td><td>Off, On</td><td>Rewrite the selected item(s) on every change.</td></tr>
+<tr><td>Pitch</td><td>0 to 127</td><td>Note pitch, with the note name beside it.</td></tr>
+<tr><td>Channel</td><td>1 to 16</td><td>Channel of the notes and of MIDI automation.</td></tr>
+<tr><td>Velocity</td><td>1 to 127</td><td>Base velocity, scaled by Dynamics.</td></tr>
+<tr><td>Note length (x step)</td><td>0.05 to 1</td><td>Note length as a fraction of a step.</td></tr>
+<tr><td>Legato</td><td>Off, On</td><td>Hold each note until the next onset.</td></tr>
+<tr><td>Steps (n)</td><td>1 to 128</td><td>Length of the cycle.</td></tr>
+<tr><td>Onsets (k)</td><td>1 to n</td><td>Number of onsets.</td></tr>
+<tr><td>m</td><td>1 to 128</td><td>Multiplicity (Deep Rhythm) or modularity (Tihai).</td></tr>
+<tr><td>Mode, Rotation</td><td>-128 to 128</td><td>Rotate the interval structure, shift the pattern.</td></tr>
+<tr><td>Swing</td><td>0 to 100</td><td>Delay of every second onset.</td></tr>
+</table></div>
+<h3>Shortcuts</h3>
+<div class="tw"><table>
+<tr><th>Action</th><th>Result</th></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Enter</kbd></td><td>Write to the selected item(s).</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Cancel a half-made tuplet selection.</td></tr>
+<tr><td>Mouse wheel</td><td>Change a field or slider by one step.</td></tr>
+<tr><td>Double-click a slider</td><td>Back to its default.</td></tr>
+<tr><td>Right-click a curve point</td><td>Remove the point.</td></tr>
+</table></div>
+<p><b>Reset defaults</b> restores every setting. Settings are remembered between runs, except the Live switch and the selected envelope.</p>
+<h3>Defaults</h3>
+<p>Euclidean n 16, k 5. Clough-Douthett n 16, k 7. Deep Rhythm n 16, k 5, m 3. Tihai n 16, m 3. Grid: Euclidean base, n 16, k 5, m 3, grouping <code>3, 2</code>. Transforms and swing off. Pitch 36 (C2), channel 1, velocity 100, note length 0.5, legato off. Repetitions 4, step 1/16, resize item to fit, remove notes of this pitch, Live on. Dynamics on with the Slow drop curve. Automation on, track envelope, follow selected, CC 11, Square points, replace on.</p>
+</details>
+
+<details><summary>Developer notes</summary>
+<ul>
+<li><b>Layout of the file:</b> helpers, pattern maths, generators, swing and tuplets, curves, state, persistence, MIDI writing, UI, main loop. A <code>RHYTHMLAB_TEST</code> global, when set, exports the core functions instead of opening the window.</li>
+<li><b>Conventions:</b> positions are 0-based steps, binary patterns are 1-based lists of 0 and 1. <code>euclidIntervals()</code> recurses on the remainder, <code>intervalsToPositions()</code> and <code>positionsToBinary()</code> convert, <code>modePos()</code> rotates the interval structure.</li>
+<li><b>Grid:</b> <code>gridStages()</code> builds the base, applies the transforms, adds the grouping stage with <code>recursiveInsert()</code>, then loops <code>insertAtMidpoint()</code> until no zero remains (guard of 500). Each cell holds the stage number that inserted it, so the same table gives the pattern (values above 0) and the weights.</li>
+<li><b>Tuplets:</b> a span is <code>{startStep, endStep, root, override, swing}</code> and a node is <code>{division, children, childSpan, algo, params, pattern}</code>. <code>childSpan[i]</code> lets a child cover several slots, and <code>isShadow()</code> marks the slots it hides. <code>onsetsWithDepth()</code> flattens a tree to fractions of the span. <code>buildTimeline()</code> merges tuplet onsets and non-overridden base onsets, swings the base ones, removes duplicates and sorts.</li>
+<li><b>Curves:</b> a list of <code>{x, y}</code> points in 0 to 1, evaluated by <code>curveRaw()</code> (linear, or smoothstep when Smooth is on). <code>curveEval()</code> applies Invert. Dynamics and automation each own a curve, a grid model (<code>DM</code>, <code>AM</code>) and a step length.</li>
+<li><b>Velocity:</b> <code>dynGain()</code> finds the dynamics-grid cell under a note from its position and step length, normalises its weight with <code>weightNorm()</code> (rests count as the deepest level) and reads the curve.</li>
+<li><b>Writing:</b> <code>writeCycle()</code> inserts notes for each cycle in PPQ through <code>MIDI_GetPPQPosFromProjQN()</code>. <code>writeItem()</code> resizes the item when needed, clears or removes owned notes, writes notes, then automation. Envelope ranges are read from the <code>PARMENV</code> chunk, and volume envelopes are scaled in dB (-60 to +6) through <code>ScaleToEnvelopeMode()</code>.</li>
+<li><b>Live mode:</b> every frame, <code>liveTick()</code> serialises the settings into a signature and rewrites the items when it changes. Notes it wrote are remembered by pitch, channel and start (plus or minus one tick), so it removes only those. <code>Undo_OnStateChange()</code> fires after 0.5 s of quiet.</li>
+<li><b>Persistence:</b> <code>serializeState()</code> writes the state as a Lua table literal into <code>ExtState</code> (section <code>rhythmlab</code>) at exit. <code>applyState()</code> loads it in an empty sandbox, merges key by key only where types match, and rebuilds tuplets through <code>newNode()</code> so every field is valid. <code>PERSIST_SKIP</code> lists the keys that are never saved.</li>
+<li><b>UI:</b> ReaImGui through a metatable shim, <code>ImGui.Foo</code> calls <code>reaper.ImGui_Foo</code>. The circle is drawn on the window draw list in a 600-unit view with hit targets collected per frame (step, slot, label, arc) and the closest highest-priority one wins. <code>stageMatrix()</code> draws every stage as a thin row.</li>
+</ul>
+</details>
+</section>
+
+<section id="dev" class="p">
+<h2>General developer notes</h2>
+<ul>
+<li>Each script is one file at the top level of the repository, so installing means copying a single file.</li>
+<li>The header comment of each script (<code>@description</code>, <code>@version</code>, <code>@about</code>) follows the ReaPack format, so the repository can be indexed later.</li>
+<li>Scripts keep their state in tables and persist it with <code>reaper.SetExtState</code>, saved at exit with <code>reaper.atexit</code>.</li>
+<li>ReaImGui scripts run on a <code>reaper.defer</code> loop. Keep per-frame work light, and rewrite project data only when a setting actually changed.</li>
+<li>Wrap project edits in <code>Undo_BeginBlock</code> and <code>Undo_EndBlock</code>, and use <code>PreventUIRefresh</code> around bulk changes.</li>
+<li>To report a bug, open an issue with the script name, your REAPER and ReaImGui versions, and the steps that lead to it.</li>
+</ul>
+</section>
+
+</main>
+</div>
+<script>
+(function(){var d=document.documentElement,$=function(i){return document.getElementById(i)};d.classList.add('js');
+var secs=[].slice.call(document.querySelectorAll('section.p')),links=[].slice.call(document.querySelectorAll('.nav-pill')),nav=document.querySelector('nav');
+function show(){var id=location.hash.slice(1);if(!secs.some(function(x){return x.id===id}))id='install';
+secs.forEach(function(x){x.classList.toggle('on',x.id===id)});
+links.forEach(function(a){var on=a.getAttribute('href')==='#'+id;a.classList.toggle('active',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+return $(id)}
+links.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();
+var stuck=nav.getBoundingClientRect().top<=0;history.pushState(null,'',a.getAttribute('href'));
+var el=show();
+if(stuck)scrollTo({top:el.getBoundingClientRect().top+scrollY-nav.offsetHeight-12,behavior:'instant'})})});
+addEventListener('popstate',show);show();
+
+var b=$('theme');
+function setTheme(t){d.dataset.theme=t;b.textContent=t==='dark'?'\u2600':'\u263d'}
+setTheme(d.dataset.theme);
+b.onclick=function(){setTheme(d.dataset.theme==='light'?'dark':'light')};
+
+var svg=$('circ'),stg=$('stg'),pat=$('pat'),ctl=$('ctl'),NS='http://www.w3.org/2000/svg',R={},sel=2,G=Math.floor;
+function el(p,t,a){var e=document.createElementNS(NS,t);for(var q in a)e.setAttribute(q,a[q]);p.appendChild(e);return e}
+function add(id,lab,kind,a){
+var w=document.createElement('label'),s=document.createElement('span'),i;w.className='r';s.textContent=lab;
+if(kind==='sel'){i=document.createElement('select');a.forEach(function(o){i.add(new Option(o[1],o[0]))})}
+else{i=document.createElement('input');i.type=kind;if(kind==='range'){i.min=a[0];i.max=a[1];i.value=a[2]}else if(kind==='text')i.value=a}
+if(kind==='checkbox'){w.className+=' c';w.append(i,s)}else w.append(s,i);
+if(kind==='range'){var o=document.createElement('output');w.append(o);R[id+'o']=o}
+i.id='c-'+id;ctl.appendChild(w);i.row=w;R[id]=i}
+add('gen','type','sel',[['euclid','Euclidean'],['clough','Clough-Douthett'],['deep','Deep Rhythm'],['tihai','Tihai'],['grid','Grid']]);
+add('base','base','sel',[['subdiv','Subdiv'],['euclid','Euclidean'],['clough','Clough-Douthett'],['deep','Deep Rhythm'],['tihai','Tihai']]);
+add('n','n','range',[2,32,16]);add('k','k','range',[1,16,5]);add('m','m','range',[1,32,3]);
+add('group','group','text','3, 2');add('irr','irreg','range',[0,8,0]);
+add('mode','mode','range',[-12,12,0]);add('rot','rot','range',[-16,16,0]);
+['left','pseudo','comp','rev'].forEach(function(x){add(x==='pseudo'?'ps':x,x,'checkbox')});
+R.gen.value='grid';R.base.value='euclid';
+
+function eu(n,k){var q=G(n/k),r=n%k,o=[];if(!r){for(var i=0;i<k;i++)o.push(q);return o}
+eu(k,r).forEach(function(v){for(var j=1;j<v;j++)o.push(q);o.push(q+1)});return o}
+function cum(I){var P=[0];for(var i=0;i<I.length-1;i++)P.push(P[i]+I[i]);return P}
+function cd(n,k){var P=[];for(var i=0;i<k;i++)P.push(G(i*n/k));return P}
+function dp(n,k,m){var P=[];for(var i=0;i<k;i++)P.push((i*m)%n);return P.sort(function(a,b){return a-b})}
+function bin(P,n){var b=Array(n).fill(0);P.forEach(function(p){b[((p%n)+n)%n]=1});return b}
+function pos(b){var P=[];b.forEach(function(v,i){if(v===1)P.push(i)});return P}
+function md(P,k,m){var L=P.length;if(!L)return P;
+function tp(j){var q=G(j/L),r=j-q*L,g=Math.max.apply(null,P)-P[0];return P[r]+m*(G(g/m)+1)*q}
+var I=[],rt=[],o=[0],j;for(j=0;j<L;j++)I.push(tp(j+1)-tp(j));
+for(j=0;j<L;j++)rt.push(I[(((k+j)%L)+L)%L]);for(j=0;j<L-1;j++)o.push(o[j]+rt[j]);return o}
+function rotate(b,s){var n=b.length,o=[];b.forEach(function(v,i){o[(((i+s)%n)+n)%n]=v});return o}
+function xf(b,mode,rot,comp,rev,allowMode){var n=b.length;
+if(mode&&allowMode)b=bin(md(pos(b),mode,n),n);
+if(rot)b=rotate(b,rot);
+if(comp)b=b.map(function(v){return v>0?0:1});
+return rev?b.slice().reverse():b}
+function tihai(n,m,ps){
+if(n<=2||m===1)return Array(n).fill(1);
+function pad(){var s=tihai(n-1,m,ps);if(!s)return null;while(s.length<n)s.push(1);return s}
+var l=n;while(l%m)l++;var d=l-n,b=l/m-d;
+if(b<=0)return ps?pad():null;
+var p=[],i,j;function put(v,c){for(var x=0;x<c;x++)p.push(v)}
+put(1,b);put(0,d);for(i=0;i<m-2;i++){put(1,b);put(0,d)}put(1,b);
+if(p.every(function(v){return v===0}))return ps?pad():null;
+if(p.every(function(v){return v===1}))return ps?pad():(n%m===0?p.slice(0,n):null);
+return p.slice(0,n)}
+function subdiv(n,grp,irr){var g=grp.reduce(function(s,v){return s+v},0),len=n-n%g,o=[],ir=[],i,j;
+for(i=0;i<len;i+=g){o.push(1);for(j=1;j<g;j++)o.push(0)}
+if(o.length<n){ir.push(1);while(ir.length<n-len)ir.push(0)}
+var at=Math.min(Math.max(G(o.length-irr*g),0),o.length);
+ir.forEach(function(v,j){o.splice(at+j,0,v)});return o}
+function baseOf(t,N,K,M,ps,gp,irr){
+if(t==='subdiv')return subdiv(N,gp,irr);
+if(t==='tihai'){var b=tihai(N,M,ps);if(!b)throw new Error('No tihai exists for these parameters');return b}
+return bin(t==='euclid'?cum(eu(N,K)):t==='clough'?cd(N,K):dp(N,K,M),N)}
+function mid(a,num,left){var o=a.slice(),l=a.length,zg=false,st=0,i,sz,m;if(l<2)return o;
+for(i=0;i<l;i++){if(a[i]===0){if(!zg){zg=true;st=i}}
+else if(zg){sz=i-st;o[st+G((left?sz-1:sz)/2)]=num;zg=false}}
+if(zg){sz=l-st;m=left?st+G((sz-1)/2):l-1-G((sz-1)/2);o[m]=num}return o}
+function stages(base,gp,left){var out=[base],num=2,mod=gp.reduce(function(s,v){return s+v},0);
+if(gp.length>1){var r=base.slice(),tot=0,i=0;
+while(tot<base.length){if(tot%mod)r[tot]=num;tot+=gp[i%gp.length];i++}out.push(r);num++}
+for(var g=0;g<500;g++){var s=mid(out[out.length-1],num,left);out.push(s);if(s.indexOf(0)<0)break;num++}
+return out}
+function group(){var gp=R.group.value.split(',').map(function(s){return G(parseFloat(s))}).filter(function(x){return x===x});
+if(!gp.length)throw new Error('Grouping vector cannot be empty');
+if(gp.some(function(x){return x<=0}))throw new Error('Grouping values must be > 0');return gp}
+
+function draw(){
+var g=R.gen.value,t=g==='grid'?R.base.value:g,gr=g==='grid',N=+R.n.value,K=Math.min(+R.k.value,N),st,err;
+R.k.max=N;R.k.value=K;
+['n','k','m','irr','mode','rot'].forEach(function(i){R[i+'o'].textContent=R[i].value});
+var vis={base:gr,k:/^(euclid|clough|deep)$/.test(t),m:t==='deep'||t==='tihai',group:gr,irr:gr&&t==='subdiv',left:gr,ps:t==='tihai',mode:g!=='tihai'};
+for(var i in vis)R[i].row.hidden=!vis[i];
+stg.toggleAttribute('hidden',!gr);
+try{var gp=gr?group():null,
+b=xf(baseOf(t,N,K,+R.m.value,R.ps.checked,gp,+R.irr.value),+R.mode.value,+R.rot.value,R.comp.checked,R.rev.checked,g!=='tihai');
+st=gr?stages(b,gp,R.left.checked):[b]}catch(e){err=e.message}
+if(st)sel=Math.min(sel,st.length-1);
+var w=st?st[sel]:Array(N).fill(0),wmax=st?Math.max.apply(null,st[st.length-1]):1;
+pat.className=err?'err':'';
+pat.textContent=err||w.map(function(v){return !v?'.':!gr?'x':v<10?v:'#'}).join('');
+circle(w,wmax);if(st&&gr)matrix(st,wmax)}
+
+function circle(w,wmax){var n=w.length,R0=90,on=[];svg.textContent='';
+function xy(s){var a=s/n*2*Math.PI-Math.PI/2;return[R0*Math.cos(a),R0*Math.sin(a)]}
+el(svg,'circle',{r:R0,class:'ring'});
+w.forEach(function(v,i){if(v>0)on.push(i)});
+if(on.length>1)el(svg,'polygon',{points:on.map(function(s){return xy(s).join(',')}).join(' '),class:'poly'});
+w.forEach(function(v,i){var c=xy(i),r=v>0?4+(wmax>1?(wmax-v)/(wmax-1)*3:2):2.5;
+el(svg,'circle',{cx:c[0],cy:c[1],r:r,class:v>0?'on':'off'})})}
+
+function matrix(st,wmax){var c=st.length,n=st[0].length,rh=Math.max(5,Math.min(12,G(100/c))),lw=16,cw=(200-lw)/n,ev=Math.ceil(12/rh);
+stg.textContent='';stg.setAttribute('viewBox','0 0 200 '+c*rh);stg.setAttribute('height',c*rh);
+st.forEach(function(s,i){var y=i*rh;
+s.forEach(function(v,j){var t=wmax>1?(v-1)/(wmax-1):0,x=lw+j*cw;
+el(stg,'rect',{x:x+.4,y:y+1,width:Math.max(cw-.8,1),height:rh-2,class:v>0?'cell':'empty','fill-opacity':v>0?(70+185*(1-.5*t))/255:1})});
+if(i%ev===0)el(stg,'text',{x:2,y:y+rh/2+3,class:'lbl'}).textContent=i;
+if(i===sel)el(stg,'rect',{x:.5,y:y+.5,width:199,height:rh-1,class:'pick'});
+var h=el(stg,'rect',{x:0,y:y,width:200,height:rh,class:'hit'});h.onclick=function(){sel=i;draw()}})}
+
+ctl.addEventListener('input',draw);draw();
+})();
+</script>
+</body>
+</html>
