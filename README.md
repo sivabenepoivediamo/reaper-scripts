@@ -6,11 +6,49 @@ This is a personal playground, so expect things to be rough, opinionated and occ
 
 ## Scripts
 
+Click a script to jump to its documentation.
+
 | Script | File | Language | What it does |
 | --- | --- | --- | --- |
-| rhythmlab | `rhythmlab.lua` | Lua + ReaImGui | Modular rhythm pattern generator that writes MIDI items: Euclidean, Clough-Douthett, Deep Rhythm, Tihai and nested Grid generators, tuplets edited on a circle, an independent velocity grid and an independent automation grid |
+| [rhythmlab](#rhythmlab) | `rhythmlab.lua` | Lua + ReaImGui | Modular rhythm pattern generator that writes MIDI items: Euclidean, Clough-Douthett, Deep Rhythm, Tihai and nested Grid generators, tuplets edited on a circle, an independent velocity grid and an independent automation grid |
 
 More to come.
+
+## Installation
+
+### With ReaPack (recommended)
+
+[ReaPack](https://reapack.com) installs the scripts for you and keeps them up to date.
+
+1. Install ReaPack if you do not have it yet (see [reapack.com](https://reapack.com)), then restart REAPER.
+2. Install **ReaImGui**: **Extensions > ReaPack > Browse packages**, search for ReaImGui, install it and restart REAPER. The scripts that use it show a message and stop without it.
+3. Open **Extensions > ReaPack > Import repositories...** and paste this URL:
+   ```
+   https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/main/index.xml
+   ```
+4. Open **Extensions > ReaPack > Browse packages...** and search for the script you want.
+5. Right-click it, choose **Install**, then click **Apply**.
+6. Open **Actions > Show action list** and run the script (it is listed as `Script: rhythmlab.lua`). Select a MIDI item first if you want to write into it.
+
+The scripts are installed in `Scripts/sivabenepoivediamo-scripts/`, in a `MIDI` or `Scripts` subfolder, and ReaPack adds them to the action list for you. To update, use **Extensions > ReaPack > Synchronize packages**. ReaPack also does this on its own at startup, and every change to a script is published as a new version.
+
+### Manual
+
+1. Install **ReaImGui** from ReaPack: **Extensions > ReaPack > Browse packages**, search for ReaImGui, install and restart REAPER.
+2. In REAPER, open **Options > Show REAPER resource path in explorer/finder**.
+3. Copy the `.lua` file into the `Scripts` folder (or a subfolder of it).
+4. Open **Actions > Show action list**, press **New action > Load ReaScript**, and choose the file. It is now an action you can run, put on a toolbar or bind to a key.
+5. Run the action. Select a MIDI item first if you want to write into it.
+
+## Credits
+
+- **rhythmlab** is a port of my [rhythmlab web app](https://sivabenepoivediamo.github.io/rhythmlab/) ([source](https://github.com/sivabenepoivediamo/rhythmlab)), developed and refined before the script was written. The generators, transforms, grid stages and tuplet model come from it.
+
+## Contributing
+
+These are personal experiments, but ideas and bug reports are welcome. Open an issue if something behaves wrong, with the script name, your REAPER and ReaImGui versions and the steps that lead to it.
+
+---
 
 ## rhythmlab
 
@@ -183,18 +221,4 @@ The mouse wheel changes any number field or slider it is over, and double-clicki
 | Dynamics | On, same step as the notes, Slow drop curve |
 | Automation | On, track envelope, follow selected envelope, CC 11, Square points, Slow drop curve, full range, replace on |
 
-## Installation
-
-1. Install **ReaImGui** from ReaPack: **Extensions > ReaPack > Browse packages**, search for ReaImGui, install and restart REAPER.
-2. In REAPER, open **Options > Show REAPER resource path in explorer/finder**.
-3. Copy the `.lua` file into the `Scripts` folder (or a subfolder of it).
-4. Open **Actions > Show action list**, press **New action > Load ReaScript**, and choose the file. It is now an action you can run, put on a toolbar or bind to a key.
-5. Run the action. Select a MIDI item first if you want to write into it.
-
-## Credits
-
-- **rhythmlab** is a port of my [rhythmlab web app](https://sivabenepoivediamo.github.io/rhythmlab/) ([source](https://github.com/sivabenepoivediamo/rhythmlab)), developed and refined before the script was written. The generators, transforms, grid stages and tuplet model come from it.
-
-## Contributing
-
-These are personal experiments, but ideas and bug reports are welcome. Open an issue if something behaves wrong, with the script name, your REAPER and ReaImGui versions and the steps that lead to it.
+[Back to top](#reaper-scripts)
