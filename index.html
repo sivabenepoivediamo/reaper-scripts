@@ -93,6 +93,17 @@ li b,p b{color:var(--ink);font-weight:600}
 
 <section id="install" class="p">
 <h2>Install</h2>
+<h3>With ReaPack (recommended)</h3>
+<p>ReaPack installs the scripts for you and keeps them up to date.</p>
+<ol>
+<li>Install <a href="https://reapack.com">ReaPack</a> if you do not have it yet, then restart REAPER.</li>
+<li>Install <b>ReaImGui</b>: <b>Extensions &gt; ReaPack &gt; Browse packages</b>, search for ReaImGui, install, restart REAPER.</li>
+<li>Open <b>Extensions &gt; ReaPack &gt; Import repositories...</b> and paste this URL:<br><code id="rpurl">https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/main/index.xml</code> <button class="ctrl" id="rpcopy" type="button">Copy</button></li>
+<li>Open <b>Extensions &gt; ReaPack &gt; Browse packages...</b>, search for the script, right-click it, choose <b>Install</b> and click <b>Apply</b>.</li>
+<li>Open <b>Actions &gt; Show action list</b> and run the script (listed as <code>Script: rhythmlab.lua</code>). Select a MIDI item first if you want to write into it.</li>
+</ol>
+<p>The scripts go in <code>Scripts/sivabenepoivediamo-scripts/</code>, in a <code>MIDI</code> or <code>Scripts</code> subfolder, and ReaPack adds them to the action list. To update, use <b>Extensions &gt; ReaPack &gt; Synchronize packages</b>. ReaPack also does this at startup, and every change to a script is published as a new version.</p>
+<h3>Manual</h3>
 <ol>
 <li>Install <b>ReaImGui</b> from ReaPack: <b>Extensions &gt; ReaPack &gt; Browse packages</b>, search for ReaImGui, install, restart REAPER.</li>
 <li>In REAPER, open <b>Options &gt; Show REAPER resource path in explorer/finder</b>.</li>
@@ -106,7 +117,7 @@ li b,p b{color:var(--ink);font-weight:600}
 <section id="download" class="p">
 <span class="tag">Download</span>
 <h2>Download</h2>
-<p>Get every script at once, or pick single files. After downloading, follow the Install steps.</p>
+<p>Get every script at once, or pick single files. After downloading, follow the manual install steps, or use ReaPack instead.</p>
 <a class="btn" href="https://github.com/sivabenepoivediamo/reaper-scripts/archive/refs/heads/main.zip">Download all (ZIP)</a><a class="btn o" href="https://github.com/sivabenepoivediamo/reaper-scripts">Open the repository</a>
 <h3>Single files</h3>
 <div class="tw"><table>
@@ -237,7 +248,7 @@ li b,p b{color:var(--ink);font-weight:600}
 <h2>General developer notes</h2>
 <ul>
 <li>Each script is one file at the top level of the repository, so installing means copying a single file.</li>
-<li>The header comment of each script (<code>@description</code>, <code>@version</code>, <code>@about</code>) follows the ReaPack format, so the repository can be indexed later.</li>
+<li>The header comment of each script (<code>@description</code>, <code>@version</code>, <code>@about</code>) follows the ReaPack format. A GitHub Action runs <code>.github/make_index.py</code> on every push that touches a <code>.lua</code> file and regenerates <code>index.xml</code>. The version is the major and minor number from <code>@version</code> plus the number of commits that touched the file, so every change is a new version. Bump <code>@version</code> to change the major or minor part.</li>
 <li>Scripts keep their state in tables and persist it with <code>reaper.SetExtState</code>, saved at exit with <code>reaper.atexit</code>.</li>
 <li>ReaImGui scripts run on a <code>reaper.defer</code> loop. Keep per-frame work light, and rewrite project data only when a setting actually changed.</li>
 <li>Wrap project edits in <code>Undo_BeginBlock</code> and <code>Undo_EndBlock</code>, and use <code>PreventUIRefresh</code> around bulk changes.</li>
@@ -260,6 +271,7 @@ var el=show();
 if(stuck)scrollTo({top:el.getBoundingClientRect().top+scrollY-nav.offsetHeight-12,behavior:'instant'})})});
 addEventListener('popstate',show);show();
 
+var c=$('rpcopy');c.onclick=function(){var t=$('rpurl').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){c.textContent='Copied'},function(){var r=document.createRange();r.selectNodeContents($('rpurl'));var g=getSelection();g.removeAllRanges();g.addRange(r)})};
 var b=$('theme');
 function setTheme(t){d.dataset.theme=t;b.textContent=t==='dark'?'\u2600':'\u263d'}
 setTheme(d.dataset.theme);
