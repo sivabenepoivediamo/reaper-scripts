@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<index version="1" name="sivabenepoivediamo-scripts">
+  <category name="MIDI">
+    <reapack name="rhythmlab.lua" type="script" desc="rhythmlab - modular rhythm pattern generator for MIDI items">
+      <metadata><description><![CDATA[{\rtf1\ansi\deff0 Port of the rhythmlab web app to REAPER (ReaScript / Lua + ReaImGui).\par
+\par
+Generators : Euclidean, Clough-Douthett, Deep Rhythm, Tihai, Grid (nested stages)\par
+Transforms : mode, rotation, complement, reverse\par
+Extras     : global swing, nested tuplets edited on the circle (click two\par
+             points, click arcs/labels to edit), circular preview\par
+Dynamics   : its own independent Grid (all grid controls) + curve + step length\par
+             -> note velocity, works with any note generator\par
+Automation : its own independent Grid + curve + step length, so it works with\par
+             any note generator. Destinations: MIDI CC / pitch bend / channel\par
+             pressure, or any track envelope / FX parameter (follows the\par
+             selected envelope by default)\par
+MIDI       : write into selected MIDI item(s) or create a new item.\par
+             Repetitions are a parameter. "Live" mode (on by default) rewrites\par
+             the selected item(s) while you move any parameter.\par
+\par
+Layout     : circle + tuplets on the left, generator / dynamics / output tabs on the\par
+             right, write buttons always on top. Ctrl+Enter writes, Esc cancels a\par
+             half-made tuplet, the mouse wheel changes any number field, and all\par
+             settings are remembered between runs.\par
+\par
+Requires ReaImGui (ReaPack > Browse packages > "ReaImGui").}]]></description></metadata>
+      <version name="1.4.1" author="sivabenepoivediamo" time="2026-12-04T22:05:59Z">
+        <changelog><![CDATA[new: rhythmlab.lua ReaScript]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/e3d4e2cf69648b8875a0a9d36d7188ef90ea8c01/rhythmlab.lua</source>
+      </version>
+    </reapack>
+  </category>
+  <metadata>
+    <description><![CDATA[{\rtf1\ansi
+ReaScripts for REAPER: small tools that edit MIDI items, envelopes and automation.\par
+}]]></description>
+    <link rel="website" href="https://sivabenepoivediamo.github.io/reaper-scripts/">Website</link>
+    <link rel="website" href="https://github.com/sivabenepoivediamo/reaper-scripts">GitHub</link>
+  </metadata>
+</index>
