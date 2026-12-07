@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <index version="1" name="sivabenepoivediamo-scripts">
-  <category name="Scripts">
+  <category name="MIDI">
     <reapack name="contrapunctum.lua" type="script" desc="Contrapunctum - counterpoint generator (ReaImGui)">
       <metadata><description><![CDATA[{\rtf1\ansi\deff0 Port of the "contrapunctum" web app to REAPER.\par
 Write melodies in a step sequencer (or import them from MIDI items / time\par
@@ -17,8 +17,6 @@ Requires: ReaImGui (ReaTeam Extensions repository on ReaPack).}]]></description>
         <source main="main">https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/9605d21ee214cf70f091a05c64da2851b986d54c/contrapunctum.lua</source>
       </version>
     </reapack>
-  </category>
-  <category name="MIDI">
     <reapack name="rhythmlab.lua" type="script" desc="rhythmlab - modular rhythm pattern generator for MIDI items">
       <metadata><description><![CDATA[{\rtf1\ansi\deff0 Port of the rhythmlab web app to REAPER (ReaScript / Lua + ReaImGui).\par
 \par
