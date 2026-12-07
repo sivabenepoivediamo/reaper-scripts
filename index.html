@@ -31,7 +31,7 @@ h3{font:500 10px/1.2 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transfo
 #circ{height:200px}
 #pat{letter-spacing:.14em;color:var(--mid);word-break:break-all;text-align:center;max-width:200px;min-height:1.4em}
 #pat.err{color:var(--ink);letter-spacing:0}
-#ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-content:flex-start;min-width:0}
+#ctl,.ctl{display:flex;flex-wrap:wrap;gap:6px 14px;align-content:flex-start;min-width:0}
 .r{display:flex;align-items:center;gap:8px;letter-spacing:.06em;flex:1 1 100%;min-width:0}
 .r.c{flex:0 0 auto;cursor:pointer}
 .r span{width:40px;flex:none}.r.c span{width:auto}
@@ -39,6 +39,9 @@ h3{font:500 10px/1.2 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transfo
 .r input[type=checkbox]{accent-color:var(--ink);margin:0}
 .r output{min-width:3ch;text-align:right;color:var(--ink)}
 .r select,.r input[type=text]{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.demo.wide{display:block;max-width:760px}.demo.wide svg{width:100%;height:auto}#cpcap{margin:8px 0 12px}.ctl.two .r:not(.c){flex:1 1 calc(50% - 14px)}
+.gl{stroke:var(--line);stroke-width:1}.gl.cy{stroke:var(--muted);stroke-dasharray:3 3}.src{fill:var(--muted);opacity:.6}.cpv{fill:var(--ink)}
+@media(max-width:560px){.ctl.two .r:not(.c){flex:1 1 100%}}
 [hidden]{display:none!important}
 .on{fill:var(--ink)}.off{fill:var(--muted)}.ring{fill:none;stroke:var(--line)}
 .poly{fill:none;stroke:var(--ink);stroke-width:1.25;opacity:.55}
@@ -89,7 +92,7 @@ li b,p b{color:var(--ink);font-weight:600}
 <p>This is a personal playground, so expect rough edges. Ideas and bug reports are welcome: open an issue if something behaves wrong.</p>
 </div>
 </div>
-<nav aria-label="Sections"><a class="nav-pill" href="#install">Install</a><a class="nav-pill" href="#download">Download</a><a class="nav-pill" href="#rhythmlab">rhythmlab</a><a class="nav-pill" href="#dev">Dev notes</a></nav>
+<nav aria-label="Sections"><a class="nav-pill" href="#install">Install</a><a class="nav-pill" href="#download">Download</a><a class="nav-pill" href="#rhythmlab">rhythmlab</a><a class="nav-pill" href="#contrapunctum">contrapunctum</a><a class="nav-pill" href="#dev">Dev notes</a></nav>
 
 <section id="install" class="p">
 <h2>Install</h2>
@@ -100,7 +103,7 @@ li b,p b{color:var(--ink);font-weight:600}
 <li>Install <b>ReaImGui</b>: <b>Extensions &gt; ReaPack &gt; Browse packages</b>, search for ReaImGui, install, restart REAPER.</li>
 <li>Open <b>Extensions &gt; ReaPack &gt; Import repositories...</b> and paste this URL:<br><code id="rpurl">https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/main/index.xml</code> <button class="ctrl" id="rpcopy" type="button">Copy</button></li>
 <li>Open <b>Extensions &gt; ReaPack &gt; Browse packages...</b>, search for the script, right-click it, choose <b>Install</b> and click <b>Apply</b>.</li>
-<li>Open <b>Actions &gt; Show action list</b> and run the script (listed as <code>Script: rhythmlab.lua</code>). Select a MIDI item first if you want to write into it.</li>
+<li>Open <b>Actions &gt; Show action list</b> and run the script (listed as <code>Script: rhythmlab.lua</code> or <code>Script: contrapunctum.lua</code>). Each script's section says what to select first: rhythmlab writes into a selected MIDI item, contrapunctum needs no selection.</li>
 </ol>
 <p>The scripts go in <code>Scripts/sivabenepoivediamo-scripts/</code>, in a <code>MIDI</code> or <code>Scripts</code> subfolder, and ReaPack adds them to the action list. To update, use <b>Extensions &gt; ReaPack &gt; Synchronize packages</b>. ReaPack also does this at startup, and every change to a script is published as a new version.</p>
 <h3>Manual</h3>
@@ -109,9 +112,9 @@ li b,p b{color:var(--ink);font-weight:600}
 <li>In REAPER, open <b>Options &gt; Show REAPER resource path in explorer/finder</b>.</li>
 <li>Copy the <code>.lua</code> file into the <code>Scripts</code> folder (or a subfolder of it).</li>
 <li>Open <b>Actions &gt; Show action list</b>, press <b>New action &gt; Load ReaScript</b> and choose the file.</li>
-<li>Run the action. Put it on a toolbar or bind a key if you use it often.</li>
+<li>Run the action. Put it on a toolbar or bind a key if you use it often. Each script's section says what to select first.</li>
 </ol>
-<p class="note">Scripts that need ReaImGui show a message and stop when it is missing. Settings are stored in REAPER's extended state, so they survive restarts without touching your project files.</p>
+<p class="note">Scripts that need ReaImGui show a message and stop when it is missing. rhythmlab keeps its settings in REAPER's extended state, so they survive restarts without touching your project files. contrapunctum saves its voices in the project itself, so every project has its own.</p>
 </section>
 
 <section id="download" class="p">
@@ -123,6 +126,7 @@ li b,p b{color:var(--ink);font-weight:600}
 <div class="tw"><table>
 <tr><th>Script</th><th>Language</th><th>File</th></tr>
 <tr><td>rhythmlab</td><td>Lua + ReaImGui</td><td><a class="btn s" href="https://github.com/sivabenepoivediamo/reaper-scripts/raw/main/rhythmlab.lua">Download</a><a class="btn s o" href="https://github.com/sivabenepoivediamo/reaper-scripts/blob/main/rhythmlab.lua">View source</a></td></tr>
+<tr><td>contrapunctum</td><td>Lua + ReaImGui</td><td><a class="btn s" href="https://github.com/sivabenepoivediamo/reaper-scripts/raw/main/contrapunctum.lua">Download</a><a class="btn s o" href="https://github.com/sivabenepoivediamo/reaper-scripts/blob/main/contrapunctum.lua">View source</a></td></tr>
 </table></div>
 <p class="note">If a file opens as text in the browser, use Save link as, and keep the <code>.lua</code> extension.</p>
 </section>
@@ -244,12 +248,133 @@ li b,p b{color:var(--ink);font-weight:600}
 </details>
 </section>
 
+<section id="contrapunctum" class="p">
+<span class="tag">Lua + ReaImGui</span>
+<h2>contrapunctum</h2>
+<p>A counterpoint generator. Write a melody in a step sequencer, or import one from MIDI, then derive other voices from it with inversion, retrograde, diatonic and octave shifts, time scaling and delay. Every voice is written as a looping MIDI item on its own track, with a library of 402 scales and a mixer built in. A port of my contrapunctum web app, which I developed before writing this script. The quantize and transpose logic for imported MIDI is ported from my musicpp <code>quantize_transpose.h</code>.</p>
+<a class="btn" href="https://github.com/sivabenepoivediamo/reaper-scripts/raw/main/contrapunctum.lua">Download contrapunctum.lua</a><a class="btn o" href="https://github.com/sivabenepoivediamo/reaper-scripts/blob/main/contrapunctum.lua">View source</a>
+<p class="note">Requires <b>ReaImGui</b> (ReaPack &gt; Browse packages &gt; ReaImGui). In <b>Live</b> mode, on by default, the generated items are rewritten every time you change something. No selection is needed to start.</p>
+
+<div class="demo wide" aria-label="Counterpoint preview">
+<svg id="cpsvg" viewBox="0 0 640 150" role="img" aria-label="Piano roll of a melody and a voice derived from it"></svg>
+<div id="cpcap">Grey: source melody. Black: derived voice. C major, 16 steps, two cycles shown.</div>
+<div class="ctl two" id="cpctl"></div>
+</div>
+
+<details open><summary>User manual</summary>
+<h3>Quick start</h3>
+<ol><li>Set the key and scale.</li><li>Draw a melody, press <b>Random</b>, or select MIDI and press <b>Import MIDI</b>.</li><li>Press <b>+ Counterpoint</b>, choose the source and the mode, and adjust pivot, shifts, time scale and delay.</li><li>Press <b>Generate</b>, or leave <b>Live</b> on and just edit.</li><li>Extend the items in REAPER to loop them, or use a fixed number of bars in the Output tab.</li></ol>
+<p>The first time you run it, it starts with a melody and an inversion of it.</p>
+<h3>How it works</h3>
+<p>A piece is a list of up to 16 <b>voices</b> in one project key and scale. Time is counted in <b>steps</b>, a fraction of a beat set by <b>Steps per beat</b> (16th notes by default). Pitch is counted in <b>scale degrees</b>, with 0 on the root, so the same melody follows whatever scale you pick.</p>
+<div class="tw"><table>
+<tr><th>Voice</th><th>Made with</th><th>What it is</th></tr>
+<tr><td>Melody</td><td>+ Melody</td><td>A pattern of steps drawn in the step sequencer.</td></tr>
+<tr><td>Counterpoint</td><td>+ Counterpoint</td><td>Derived live from any other voice, including another counterpoint voice, so chains work. A voice can never be its own source.</td></tr>
+<tr><td>Imported</td><td>Import MIDI</td><td>Notes read from MIDI in the project. Source material only, unless <b>Render to its own track</b> is on.</td></tr>
+</table></div>
+<p>Each voice with a track is written as one MIDI item exactly one cycle long, with its loop-source option on. Drag the right edge of the item in REAPER to loop it.</p>
+<h3>Key and scale</h3>
+<p>Pick the root and its octave (C4 is middle C, MIDI note 60). The scale button opens a searchable list of <b>402 scales</b> in nine groups: Major and minor, European, Asian, Indian, Pentatonic, Modal, Jazz, Symmetric and Misc. Hover a scale to see its semitones. Scales with any number of notes work, and changing the scale clamps melody degrees into the new range. Counterpoint always works in the project scale.</p>
+<h3>Melody editor</h3>
+<p>One column per step, with the root row shaded and every beat start highlighted. The vertical range is minus one to plus one scale length, in degrees.</p>
+<ul>
+<li><b>Drag</b> to paint pitch. <b>Right-click</b> a step to toggle a rest. <b>Shift+click</b> ties a step to the previous note.</li>
+<li>The <b>steps</b> slider and number box set the length, 1 to 512. <kbd>Ctrl</kbd>+click the slider to type a value. Steps cut off while you drag come back if you drag up again.</li>
+<li><b>Random</b> fills a random walk with some rests and ties, <b>Clear</b> makes every step a rest. A new melody starts with 32 random steps.</li>
+<li><b>Octave</b> (-3 to 3) and <b>Degree (diatonic)</b> transpose the voice along the scale.</li>
+</ul>
+<h3>Counterpoint editor</h3>
+<div class="tw"><table>
+<tr><th>Control</th><th>What it does</th></tr>
+<tr><td>Source</td><td>The voice this one is derived from. Voices that would create a loop are not listed.</td></tr>
+<tr><td>Mode</td><td>The transformation, see below.</td></tr>
+<tr><td>Pivot note</td><td>For modes with an inversion: the source note the mirror is centred on, counted from 1 in playing order.</td></tr>
+<tr><td>Free (chromatic) inversion</td><td>Mirror by semitones around the pivot instead of by scale degrees. Notes may leave the scale.</td></tr>
+<tr><td>Octave, Degree</td><td>Transposition, applied after the mode.</td></tr>
+<tr><td>Time scale</td><td>25% to 800% in steps of 5. Scales the gaps between note starts (the first note stays put) and the durations. <b>Link duration and rhythm</b> is on by default; untick it for separate sliders.</td></tr>
+<tr><td>Delay (steps)</td><td>Moves the voice later, up to twice the source length.</td></tr>
+</table></div>
+<div class="tw"><table>
+<tr><th>Mode</th><th>Result</th></tr>
+<tr><td>None</td><td>A copy of the source, with only transposition, timing and delay.</td></tr>
+<tr><td>Inversion</td><td>Mirrors every degree and octave around the pivot note, staying inside the scale.</td></tr>
+<tr><td>Retrograde</td><td>Plays the source backwards, rhythm included.</td></tr>
+<tr><td>Retrograde of inversion</td><td>Inverts, then reverses.</td></tr>
+<tr><td>Inversion of retrograde</td><td>Reverses, then inverts. The pivot is counted in the reversed melody.</td></tr>
+</table></div>
+<p>A counterpoint voice loops on its own cycle: the source length times the time scale. A voice at 200% takes twice as long to come round and drifts against the source. Delay changes when it enters, not that length. The demo above uses the same maths.</p>
+<h3>Importing MIDI</h3>
+<p><b>Import MIDI</b> reads the first of these that applies, and the hint under the buttons says which: the selected MIDI items, the time selection (on the selected tracks, or all tracks if none is selected), or the region under the edit cursor. Muted notes are skipped, and items this script wrote are ignored in the last two cases. Notes are stored in quarter notes, so everything below stays live.</p>
+<ul>
+<li><b>Fit:</b> <b>Keep as is</b>, <b>Quantize to scale</b> (out-of-scale notes snap down, or up if that would merge two different consecutive notes) or <b>Transpose to scale</b> (degree by degree from the source key and scale to the project scale).</li>
+<li><b>From</b> and <b>Detect:</b> set the source key and scale for Transpose by hand or press Detect. It runs on import, scoring each root and scale by the note duration it covers, with a mild preference for seven-note scales.</li>
+<li><b>Snap timing to grid</b> (default) rounds starts and durations to steps.</li>
+<li><b>Render to its own track</b> (off by default) writes the imported voice too.</li>
+<li>The info line shows the note count, the length in beats and, with Keep as is, how many notes are outside the scale. <b>Set project key to ...</b> copies the detected key and scale to the project. <b>Re-read source</b> reads it again.</li>
+</ul>
+<p>The source length is rounded up to whole beats and is the length of its cycle.</p>
+<h3>Writing to REAPER</h3>
+<ul>
+<li><b>Generate</b> writes every voice and adds one undo step. <b>Live</b> does it shortly after every change, without undo points.</li>
+<li>New tracks go after the last voice track, named and coloured after the voice, with ReaSynth if you want it.</li>
+<li>Re-generating replaces only the items this script wrote, and <b>keeps your edits to them</b>: moving an item shifts the voice, resizing it sets the voice's length. <b>Reset edits</b> forgets them.</li>
+<li>Overlapping notes of the same pitch are trimmed, and pitches outside 0 to 127 are folded by octaves.</li>
+</ul>
+<h3>Output tab</h3>
+<div class="tw"><table>
+<tr><th>Control</th><th>Range</th><th>What it does</th></tr>
+<tr><td>Start at</td><td>3 options</td><td>Edit cursor, time selection start or region start. With the cursor, the start is fixed at the first Generate. <b>Move start to edit cursor</b> re-places it.</td></tr>
+<tr><td>Length</td><td>3 options</td><td><b>One cycle</b> (default), <b>Fixed number of bars</b> (1 to 256) or <b>Fill time selection / region</b> (not with the edit cursor).</td></tr>
+<tr><td>Steps per beat</td><td>2, 3, 4, 6, 8</td><td>8th notes, 8th triplets, 16th notes (default), 16th triplets, 32nd notes.</td></tr>
+<tr><td>Gate</td><td>10 to 100%</td><td>Note length as a share of its duration. Imported voices use 100%.</td></tr>
+<tr><td>Options</td><td>On, Off</td><td>Add ReaSynth to new tracks, color tracks and items, write the mixer on Generate, set loop points to the piece (off).</td></tr>
+</table></div>
+<p><b>Clear generated items</b> removes everything the script wrote. <b>Reset item edits</b> forgets all moves and extensions.</p>
+<h3>Mixer and tracks</h3>
+<ul>
+<li><b>Mixer tab:</b> per voice with a track, volume (-60 to +12 dB), pan (-100 to 100), <b>M</b>, <b>S</b>, velocity (1 to 127) and channel (1 to 16). Volume, pan, mute and solo apply at once, and <b>Read from REAPER tracks</b> pulls them back. Velocity and channel go into the notes on the next write.</li>
+<li><b>Track section</b> of a voice: pick <b>New track on Generate</b> or an existing track (it keeps its name and colour), <b>Use selected</b>, <b>Show</b>, <b>Reset edits</b>, <b>Clear items</b>, <b>Rename and color this track</b> and <b>Freeze</b> (never overwrite this voice).</li>
+<li><b>x</b> on a voice removes it and the track the script created, if nothing else is on it. Voices derived from it switch source or become melodies. <b>Clear all</b> (click twice) removes everything the script made.</li>
+</ul>
+<h3>Score preview</h3>
+<p>The piano roll shows every voice in its colour, sources dimmed, muted voices faded, plus one dimmed extra loop after the items end so you see how the voices meet.</p>
+<h3>Shortcuts</h3>
+<div class="tw"><table>
+<tr><th>Action</th><th>Result</th></tr>
+<tr><td>Drag in the sequencer</td><td>Paint pitch.</td></tr>
+<tr><td>Right-click a step</td><td>Rest on or off.</td></tr>
+<tr><td>Shift+click a step</td><td>Tie to the previous note.</td></tr>
+<tr><td><kbd>Ctrl</kbd>+click a slider</td><td>Type a value.</td></tr>
+<tr><td>Double-click a slider</td><td>Back to its default.</td></tr>
+<tr><td><kbd>Space</kbd>, <kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> or <kbd>Ctrl</kbd>+<kbd>Y</kbd>, <kbd>Ctrl</kbd>+<kbd>S</kbd></td><td>Handed to REAPER (play, undo, redo, save) unless you are editing a field.</td></tr>
+</table></div>
+<p>Settings are remembered <b>per project</b>: voices, steps, scale, mixer and output are saved in the project itself, shortly after every change and when you close the window.</p>
+<h3>Defaults</h3>
+<p>C, octave 4, Ionian (Major). Steps per beat 4, gate 92%. Start at the edit cursor, one cycle (fixed bars 8). ReaSynth, colours and mixer writing on, loop points off. Live on, dark theme. New melody 32 random steps. New counterpoint: mode None, time scale 100% linked, delay 16 steps. Imports: Keep as is, snap on, not rendered. Mixer 0 dB, alternating pan, velocity 96, channel 1.</p>
+</details>
+
+<details><summary>Developer notes</summary>
+<ul>
+<li><b>Layout of the file:</b> a pure Lua core between <code>CORE BEGIN</code> and <code>CORE END</code> markers (no REAPER calls), the scale library, the ReaImGui environment and theme, state and persistence, the voice model, REAPER I/O, import, generation, UI, main loop.</li>
+<li><b>Core:</b> <code>analyzeMelody()</code> splits notes into (degree, octave) pairs, <code>reconstructNotes()</code> rebuilds them with a degree shift, <code>invertMelody()</code> mirrors around the pivot and <code>freeInvert()</code> does it in semitones. <code>generateCounterpoint()</code> applies the mode, then octave, degree, <code>durationScaler()</code> and <code>rhythmScaler()</code>, then delay. Retrograde mirrors the timing with <code>start = subdivisions - start - duration</code>.</li>
+<li><b>Steps:</b> a step is <code>{rest, tie, degree}</code>. <code>compileSteps()</code> turns a pattern into degrees, rhythm and durations, where a tie lengthens the previous note. A pattern with no notes becomes the root held for the whole cycle.</li>
+<li><b>Voice graph:</b> <code>wouldCreateCycle()</code> keeps sources acyclic and <code>topoOrder()</code> makes <code>resolveVoices()</code> resolve a source before anything derived from it. Voices resolve to MIDI notes, rhythm and durations in steps, plus <code>declaredEndSub</code> and <code>cycleStart</code>.</li>
+<li><b>Cycles:</b> <code>voiceSpan()</code> gives a voice's loop (first note or delay to declared end). Generation renders a single pass, folds events into one cycle and sets <code>B_LOOPSRC</code> on the item. The preview uses <code>expandVoice()</code> with looping, and <code>fixOverlaps()</code> trims same-pitch overlaps.</li>
+<li><b>Import:</b> notes are kept raw in quarter notes (<code>raw.p, raw.s, raw.d</code>) and <code>resolveImported()</code> converts them to steps, so snap, fit and project scale stay live. <code>transposeNotes()</code> and <code>quantize()</code> port <code>quantize_transpose.h</code>. <code>detectScale()</code> scores coverage minus 0.015 per note away from seven, with ties broken by the last, then the first note as tonic.</li>
+<li><b>Bookkeeping:</b> generated items carry the voice id in <code>P_EXT:Contrapunctum</code> and tracks are tagged the same way, so <code>relinkTracks()</code> can find them when a GUID goes stale. <code>v.placed</code> remembers an item's bounds in quarter notes. The next Generate compares it with the real item to derive <code>v.shift</code> and <code>v.lenQN</code>, which is how your moves and extensions survive. <code>S.anchorQN</code> pins the start.</li>
+<li><b>Live mode:</b> every frame, a dirty flag older than 0.15 s calls <code>generate(true)</code>, which skips the undo block. <code>serialize()</code> writes the state as a Lua table literal with <code>SetProjExtState</code> (section <code>Contrapunctum</code>) 0.6 s after the last change and at exit. <code>loadState()</code> loads it in an empty sandbox and <code>migrate()</code> upgrades projects from older versions.</li>
+<li><b>UI:</b> <code>require "imgui" "0.9.3"</code>, a dark and a bright theme pushed every frame, the sequencer drawn on the window draw list behind one <code>InvisibleButton</code>. <code>getCache()</code> rebuilds the resolved voices and preview events only when the model or placement changes. <code>passKeys()</code> hands Space, undo, redo and save back to REAPER.</li>
+</ul>
+</details>
+</section>
+
 <section id="dev" class="p">
 <h2>General developer notes</h2>
 <ul>
 <li>Each script is one file at the top level of the repository, so installing means copying a single file.</li>
 <li>The header comment of each script (<code>@description</code>, <code>@version</code>, <code>@about</code>) follows the ReaPack format. A GitHub Action runs <code>.github/make_index.py</code> on every push that touches a <code>.lua</code> file and regenerates <code>index.xml</code>. The version is the major and minor number from <code>@version</code> plus the number of commits that touched the file, so every change is a new version. Bump <code>@version</code> to change the major or minor part.</li>
-<li>Scripts keep their state in tables and persist it with <code>reaper.SetExtState</code>, saved at exit with <code>reaper.atexit</code>.</li>
+<li>Scripts keep their state in tables and persist it with <code>reaper.SetExtState</code> (global) or <code>reaper.SetProjExtState</code> (per project), saved at exit with <code>reaper.atexit</code>.</li>
 <li>ReaImGui scripts run on a <code>reaper.defer</code> loop. Keep per-frame work light, and rewrite project data only when a setting actually changed.</li>
 <li>Wrap project edits in <code>Undo_BeginBlock</code> and <code>Undo_EndBlock</code>, and use <code>PreventUIRefresh</code> around bulk changes.</li>
 <li>To report a bug, open an issue with the script name, your REAPER and ReaImGui versions, and the steps that lead to it.</li>
@@ -376,6 +501,59 @@ if(i%ev===0)el(stg,'text',{x:2,y:y+rh/2+3,class:'lbl'}).textContent=i;
 if(i===sel)el(stg,'rect',{x:.5,y:y+.5,width:199,height:rh-1,class:'pick'});
 var h=el(stg,'rect',{x:0,y:y,width:200,height:rh,class:'hit'});h.onclick=function(){sel=i;draw()}})}
 
+ctl.addEventListener('input',draw);draw();
+})();
+(function(){
+var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg',G=Math.floor,
+SC=[0,2,4,5,7,9,11],ROOT=60,N=SC.length,LEN=16,TOT=32,
+SRC='0 ~ 2 4 . 2 5 ~ 4 2 . 0 -1 0 2 ~'.split(' '),
+svg=$('cpsvg'),ctl=$('cpctl'),R={},nt=[],rh=[],du=[];
+function mod(a,m){return((a%m)+m)%m}
+SRC.forEach(function(t,i){if(t==='.')return;if(t==='~'){if(du.length)du[du.length-1]++;return}nt.push(+t);rh.push(i);du.push(1)});
+var SM=nt.map(function(d){return ROOT+G(d/N)*12+SC[mod(d,N)]});
+function add(id,lab,kind,a){var w=document.createElement('label'),s=document.createElement('span'),i;w.className='r';s.textContent=lab;
+if(kind==='sel'){i=document.createElement('select');a.forEach(function(o){i.add(new Option(o[1],o[0]))})}
+else{i=document.createElement('input');i.type=kind;if(kind==='range'){i.min=a[0];i.max=a[1];i.value=a[2];if(a[3])i.step=a[3]}}
+if(kind==='checkbox'){w.className+=' c';w.append(i,s)}else w.append(s,i);
+if(kind==='range'){var o=document.createElement('output');w.append(o);R[id+'o']=o}
+ctl.appendChild(w);i.row=w;R[id]=i}
+add('mode','mode','sel',[['none','None'],['inv','Inversion'],['retro','Retrograde'],['rinv','Retrograde of inversion'],['invr','Inversion of retrograde']]);
+add('ax','pivot','range',[1,nt.length,1]);add('free','free','checkbox');
+add('oct','oct','range',[-2,2,0]);add('deg','deg','range',[-7,7,0]);
+add('sc','time','range',[25,800,100,5]);add('dl','delay','range',[0,32,0]);
+R.mode.value='inv';
+function ana(m){return m.map(function(n){var i=SC.indexOf(mod(n-ROOT,12));return{d:i<0?0:i,o:G((n-ROOT)/12)}})}
+function rec(a,sh){return a.map(function(x){var d=x.d+sh,o=x.o;while(d<0){d+=N;o--}while(d>=N){d-=N;o++}return ROOT+o*12+SC[d]})}
+function inv(m,ax,free){if(free){var v=m[ax];return m.map(function(n){return 2*v-n})}
+var a=ana(m),c=a[ax];return rec(a.map(function(x){var d=2*c.d-x.d,o=2*c.o-x.o;while(d<0){d+=N;o--}while(d>=N){d-=N;o++}return{d:d,o:o}}),0)}
+function ce(a,i){var n=a.length;return i<n?a[i]:a[i%n]+LEN*G(i/n)}
+function rs(a,f){var o=[],s=a[0];for(var i=0;i<a.length;i++){o.push(s);s+=(ce(a,i+1)-ce(a,i))*f}return o}
+function gen(p){var no=SM.slice(),dr=du.slice(),rr=rh.slice();
+function rt(){rr=rr.map(function(s,i){return LEN-s-dr[i]});dr.reverse();rr.reverse()}
+if(p.mode==='retro'){no.reverse();rt()}
+else if(p.mode==='inv')no=inv(no,p.ax,p.free);
+else if(p.mode==='rinv'){var v=inv(SM,p.ax,p.free);rt();no=v.reverse()}
+else if(p.mode==='invr'){rt();no.reverse();no=inv(no,p.ax,p.free)}
+if(p.oct)no=no.map(function(n){return n+p.oct*12});
+if(p.deg)no=rec(ana(no),p.deg);
+var f=p.sc/100;dr=dr.map(function(x){return x*f});rr=rs(rr,f).map(function(x){return x+p.dl});
+return{no:no,rr:rr,dr:dr,cs:p.dl,span:LEN*f}}
+function expand(v,cs,span){var o=[];for(var rep=0;rep<400;rep++){if(rep>0&&cs+rep*span>=TOT)break;
+v.rr.forEach(function(st,i){var pos=st+rep*span,len=Math.max(v.dr[i],.3)*.92;if(pos<0){len+=pos;pos=0}
+if(pos<TOT){len=Math.min(len,TOT-pos);if(len>.01){var p=Math.round(v.no[i]);while(p<0)p+=12;while(p>127)p-=12;o.push({pos:pos,len:len,p:p})}}})}return o}
+function el(t,a){var e=document.createElementNS(NS,t);for(var q in a)e.setAttribute(q,a[q]);svg.appendChild(e);return e}
+function draw(){var m=R.mode.value;
+['ax','free'].forEach(function(k){R[k].row.hidden=!/inv/.test(m)});
+['ax','oct','deg','sc','dl'].forEach(function(k){R[k+'o'].textContent=R[k].value});
+var v=gen({mode:m,ax:+R.ax.value-1,free:R.free.checked,oct:+R.oct.value,deg:+R.deg.value,sc:+R.sc.value,dl:+R.dl.value});
+var a=expand({no:SM,rr:rh,dr:du},0,LEN),b=expand(v,v.cs,v.span),all=a.concat(b),lo=127,hi=0;
+all.forEach(function(e){lo=Math.min(lo,e.p);hi=Math.max(hi,e.p)});lo-=2;hi+=2;
+var W=640,H=150,pl=4,pt=6,pb=6,px=(W-2*pl)/TOT,nh=(H-pt-pb)/(hi-lo);
+function X(s){return pl+s*px}function Y(p){return pt+(hi-p)*nh}
+svg.textContent='';
+for(var s=0;s<=TOT;s+=4)el('line',{x1:X(s),x2:X(s),y1:pt,y2:H-pb,class:s%LEN?'gl':'gl cy'});
+a.forEach(function(e){el('rect',{x:X(e.pos),y:Y(e.p)-nh*.4,width:Math.max(e.len*px-1,2),height:nh*.8,rx:1,class:'src'})});
+b.forEach(function(e){el('rect',{x:X(e.pos),y:Y(e.p)-nh*.4,width:Math.max(e.len*px-1,2),height:nh*.8,rx:1,class:'cpv'})})}
 ctl.addEventListener('input',draw);draw();
 })();
 </script>
