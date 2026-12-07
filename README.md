@@ -1,6 +1,6 @@
 # reaper-scripts
 
-A collection of my [ReaScripts](https://www.reaper.fm/sdk/reascript/reascript.php), small tools that run inside [REAPER](https://www.reaper.fm/) and edit your project: MIDI items, envelopes, automation.
+A collection of my [ReaScripts](https://www.reaper.fm/sdk/reascript/reascript.php), small tools that run inside [REAPER](https://www.reaper.fm/) and edit your project: MIDI items, tracks, envelopes, automation.
 
 This is a personal playground, so expect things to be rough, opinionated and occasionally half-finished. Each script lives in its own file at the top level of the repository.
 
@@ -11,6 +11,7 @@ Click a script to jump to its documentation.
 | Script | File | Language | What it does |
 | --- | --- | --- | --- |
 | [rhythmlab](#rhythmlab) | `rhythmlab.lua` | Lua + ReaImGui | Modular rhythm pattern generator that writes MIDI items: Euclidean, Clough-Douthett, Deep Rhythm, Tihai and nested Grid generators, tuplets edited on a circle, an independent velocity grid and an independent automation grid |
+| [contrapunctum](#contrapunctum) | `contrapunctum.lua` | Lua + ReaImGui | Counterpoint generator that writes MIDI items: a step-sequencer melody or imported MIDI, voices derived from it (inversion, retrograde, degree and octave shift, time scaling, delay), one looping item per voice on its own track, with a 402-scale library and a mixer |
 
 More to come.
 
@@ -28,7 +29,7 @@ More to come.
    ```
 4. Open **Extensions > ReaPack > Browse packages...** and search for the script you want.
 5. Right-click it, choose **Install**, then click **Apply**.
-6. Open **Actions > Show action list** and run the script (it is listed as `Script: rhythmlab.lua`). Select a MIDI item first if you want to write into it.
+6. Open **Actions > Show action list** and run the script (it is listed as `Script: rhythmlab.lua` or `Script: contrapunctum.lua`). The section of each script below says what to select first: rhythmlab writes into a selected MIDI item, contrapunctum needs no selection.
 
 The scripts are installed in `Scripts/sivabenepoivediamo-scripts/`, in a `MIDI` or `Scripts` subfolder, and ReaPack adds them to the action list for you. To update, use **Extensions > ReaPack > Synchronize packages**. ReaPack also does this on its own at startup, and every change to a script is published as a new version.
 
@@ -38,11 +39,12 @@ The scripts are installed in `Scripts/sivabenepoivediamo-scripts/`, in a `MIDI` 
 2. In REAPER, open **Options > Show REAPER resource path in explorer/finder**.
 3. Copy the `.lua` file into the `Scripts` folder (or a subfolder of it).
 4. Open **Actions > Show action list**, press **New action > Load ReaScript**, and choose the file. It is now an action you can run, put on a toolbar or bind to a key.
-5. Run the action. Select a MIDI item first if you want to write into it.
+5. Run the action. The section of each script below says what to select first.
 
 ## Credits
 
 - **rhythmlab** is a port of my [rhythmlab web app](https://sivabenepoivediamo.github.io/rhythmlab/) ([source](https://github.com/sivabenepoivediamo/rhythmlab)), developed and refined before the script was written. The generators, transforms, grid stages and tuplet model come from it.
+- **contrapunctum** is a port of my contrapunctum web app, developed before the script was written. The counterpoint modes and the voice model come from it. The quantize and transpose logic for imported MIDI is ported from my musicpp `quantize_transpose.h`.
 
 ## Contributing
 
@@ -220,5 +222,173 @@ The mouse wheel changes any number field or slider it is over, and double-clicki
 | Live | On |
 | Dynamics | On, same step as the notes, Slow drop curve |
 | Automation | On, track envelope, follow selected envelope, CC 11, Square points, Slow drop curve, full range, replace on |
+
+---
+
+## contrapunctum
+
+A counterpoint generator for REAPER. You write a melody in a step sequencer (or import one from MIDI), derive other voices from it with inversion, retrograde, diatonic and octave shifts, time scaling and delay, and write every voice as a looping MIDI item on its own track. It is a port of the contrapunctum web app, which I developed before writing this script. The import quantizing and transposing logic is ported from my musicpp `quantize_transpose.h`.
+
+By default the script is in **Live** mode: it rewrites the generated items every time you change anything, so you hear the counterpoint change as you edit it.
+
+Requires the **ReaImGui** extension (ReaPack > Browse packages > ReaImGui). Without it the script shows a message and stops.
+
+### How it works
+
+Everything lives in one project key and scale. A piece is a list of up to 16 **voices**, and each voice is one of three kinds:
+
+| Voice | Made with | What it is |
+| --- | --- | --- |
+| Melody | **+ Melody** | A pattern of steps you draw in the step sequencer |
+| Counterpoint | **+ Counterpoint** | Derived live from any other voice, including another counterpoint voice, so chains work. A voice can never be its own source |
+| Imported | **Import MIDI** | Notes read from MIDI in your project. Source material only, unless you tick **Render to its own track** |
+
+Time is counted in **steps**. A step is a fraction of a beat set by **Steps per beat** (16th notes by default). Pitch is counted in **scale degrees**, with 0 on the root, so the same melody follows the scale you pick.
+
+When you press **Generate** (or leave **Live** on), every voice that has a track is written as one MIDI item exactly one cycle long, with its loop-source option on. Drag the right edge of the item in REAPER to loop it.
+
+### Key and scale
+
+- Pick the root note and its octave (C4 is middle C, MIDI note 60).
+- The scale button opens a searchable list of **402 scales** in nine groups: Major and minor, European, Asian, Indian, Pentatonic, Modal, Jazz, Symmetric and Misc. Hover a scale to see its semitones.
+- Scales with any number of notes work, because voices are stored as degrees. Changing the scale clamps melody degrees into the new range.
+- Counterpoint always works in the project scale.
+
+### Melody editor
+
+The sequencer shows one column per step, with the root row shaded and the start of every beat highlighted. The vertical range is minus one scale length to plus one scale length, in degrees.
+
+- **Drag** to paint pitch.
+- **Right-click** a step to toggle a rest.
+- **Shift+click** a step to tie it to the previous note, which makes that note longer.
+- The **steps** slider and number box set the length, from 1 to 512. **Ctrl+click** the slider to type a value. Steps cut off while you drag are restored if you drag back up.
+- **Random** fills the pattern with a random walk (some rests and ties), **Clear** turns every step into a rest.
+- **Transposition:** **Octave** (-3 to 3) and **Degree (diatonic)**, which moves the voice along the scale.
+
+A new melody starts with 32 random steps.
+
+### Counterpoint editor
+
+| Control | What it does |
+| --- | --- |
+| Source | The voice this one is derived from. Voices that would create a loop are not listed |
+| Mode | The transformation (see below) |
+| Pivot note | For the modes with an inversion: which note of the source the mirror is centred on, counted from 1 in the order the notes play |
+| Free (chromatic) inversion | Mirror every pitch by semitones around the pivot, instead of mirroring scale degrees. Notes may leave the scale |
+| Octave, Degree (diatonic) | Transposition, applied after the mode |
+| Time scale | 25% to 800% in steps of 5. Scales the gaps between note starts (the first note stays put) and the durations |
+| Link duration and rhythm | On by default. Untick it to get separate **Duration** and **Rhythm** sliders |
+| Delay (steps) | Moves the voice later, from 0 up to twice the source length |
+
+| Mode | Result |
+| --- | --- |
+| None | A copy of the source, with only transposition, timing and delay applied |
+| Inversion | Mirrors every degree and octave around the pivot note, staying inside the scale |
+| Retrograde | Plays the source backwards, rhythm included |
+| Retrograde of inversion | Inverts, then reverses |
+| Inversion of retrograde | Reverses, then inverts (the pivot is counted in the reversed melody) |
+
+A counterpoint voice loops on its own cycle. Its length is the source length times the time scale, so a voice at 200% takes twice as long to come round again and drifts against the source. Delay moves when it enters without changing that length.
+
+### Importing MIDI
+
+**Import MIDI** reads notes from the first of these that applies, and the hint under the buttons says which:
+
+1. the selected MIDI items,
+2. the time selection (on the selected tracks, or on all tracks if none is selected),
+3. the region under the edit cursor (same track rule).
+
+Muted notes are skipped, and in the time selection and region cases the items this script wrote are ignored. The notes are stored in quarter notes, so everything below stays live and can be changed at any time.
+
+- **Fit:** **Keep as is**, **Quantize to scale** (out-of-scale notes snap to the lower neighbour, or the upper one if that would merge two different consecutive notes) or **Transpose to scale** (maps degree by degree from the source key and scale to the project scale).
+- **From** and **Detect:** with Transpose, set the source key and scale by hand, or press **Detect**. Detection runs automatically on import. It scores every root and scale by how much of the note duration they cover, with a mild preference for seven-note scales.
+- **Snap timing to grid** (on by default) rounds starts and durations to whole steps.
+- **Render to its own track** (off by default) writes the imported voice to a track as well. Off, it is only source material for counterpoint voices.
+- The info line shows the note count, the length in beats and, with Keep as is, how many notes fall outside the project scale. **Set project key to ...** then copies the detected key and scale to the project.
+- **Re-read source** reads the original items, range or region again.
+
+The source length is rounded up to whole beats and that is the length of its cycle.
+
+### Writing to REAPER
+
+- **Generate** writes every voice as a looping item on its own track and adds one undo step. **Live** does the same shortly after every change, without undo points.
+- New tracks are inserted after the last voice track, named and coloured after the voice, with ReaSynth if you want it. A voice can also use an existing track (see below).
+- Re-generating replaces only the items this script wrote. **Your changes to them are kept:** moving an item shifts the voice, and resizing it sets the voice's length. **Reset edits** forgets them.
+- Notes of the same pitch that overlap are trimmed, and pitches outside 0 to 127 are folded back by octaves.
+
+#### Output tab
+
+| Control | Range | What it does |
+| --- | --- | --- |
+| Start at | Edit cursor, Time selection start, Region start | Where the piece begins. With the edit cursor, the start is fixed at the first Generate and does not follow the cursor. **Move start to edit cursor** re-places it |
+| Length | 3 options | **One cycle** (default, extend in REAPER to loop), **Fixed number of bars** (1 to 256) or **Fill time selection / region** (only with the other two start modes) |
+| Steps per beat | 2, 3, 4, 6, 8 | 8th notes, 8th triplets, 16th notes (default), 16th triplets, 32nd notes |
+| Gate | 10 to 100% | Note length as a share of its written duration (imported voices always use 100%) |
+| Add ReaSynth to new tracks | On, Off | Adds ReaSynth to every track the script creates |
+| Color tracks and items | On, Off | Uses the voice colour |
+| Write mixer to tracks on Generate | On, Off | Applies the Mixer tab to the tracks |
+| Set loop points to the piece | Off, On | Sets the loop range and turns repeat on |
+
+**Clear generated items** removes everything the script wrote and **Reset item edits** forgets all moves and extensions.
+
+#### Mixer tab
+
+One row per voice that has a track: volume (-60 to +12 dB, bottom is -inf), pan (-100 to 100), **M** (mute), **S** (solo), velocity (1 to 127) and MIDI channel (1 to 16). Volume, pan, mute and solo are applied to the track at once, and **Read from REAPER tracks** pulls them back from the tracks. Velocity and channel go into the notes on the next write.
+
+#### Track section
+
+Every voice that has a track has a **Track** section in its editor:
+
+- **Track** picks **New track on Generate** or an existing track (**Use selected** takes the selected one, **Show** scrolls to it). An existing track keeps its name and colour.
+- **Reset edits** and **Clear items** act on this voice only.
+- **Rename and color this track** and **Freeze** (never overwrite this voice's items).
+
+#### Removing voices
+
+The **x** on a voice removes it and the track the script created for it, if nothing else is on that track. Tracks you assigned yourself are only emptied. Voices derived from the removed one switch to another source, or become melodies if there is none. **Clear all** (click twice) removes every voice, its items and the tracks it created.
+
+### Score preview
+
+The piano roll above the tabs shows every voice in its colour, imported sources dimmed, muted voices faded, and one extra loop dimmed after the items end, so you see how the voices meet. Bar numbers, C octave labels and the play position are drawn too.
+
+### Usage
+
+1. Set the key and scale.
+2. Draw a melody, press **Random**, or select MIDI and press **Import MIDI**.
+3. Press **+ Counterpoint**, choose the source and the mode, and adjust pivot, shifts, time scale and delay.
+4. Press **Generate**, or leave **Live** on and just edit.
+5. Extend the items in REAPER to loop them, or use a fixed number of bars in the Output tab.
+
+The first time you run it, it starts with a melody and an inversion of it.
+
+Settings are remembered **per project**: the voices, steps, scale, mixer and output settings are saved in the project itself, shortly after every change and when you close the window.
+
+### Shortcuts
+
+| Action | Result |
+| --- | --- |
+| Drag in the sequencer | Paint pitch |
+| Right-click a step | Rest on or off |
+| Shift+click a step | Tie to the previous note |
+| Ctrl+click a slider | Type a value |
+| Double-click a slider | Back to its default |
+| Space, Ctrl+Z, Ctrl+Shift+Z (or Ctrl+Y), Ctrl+S | Handed to REAPER (play, undo, redo, save) unless you are editing a field |
+| Clear all, twice | Confirm and clear everything |
+
+### Defaults
+
+| Setting | Default |
+| --- | --- |
+| Key and scale | C, octave 4, Ionian (Major) |
+| Steps per beat, gate | 4, 92% |
+| Start, length | Edit cursor, one cycle (fixed bars: 8) |
+| Add ReaSynth, color, write mixer | On |
+| Set loop points | Off |
+| Live | On |
+| Theme | Dark (toggle with **Bright** or **Dark** at the top) |
+| New melody | 32 random steps |
+| New counterpoint | Mode None, time scale 100% linked, delay 16 steps |
+| Imports | Keep as is, snap on, not rendered |
+| Mixer | 0 dB, alternating pan (-35, 35, -18, 18 ...), velocity 96, channel 1 |
 
 [Back to top](#reaper-scripts)
