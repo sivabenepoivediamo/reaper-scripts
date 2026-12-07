@@ -8,7 +8,7 @@ from xml.sax.saxutils import quoteattr
 
 USER, REPO, AUTHOR = "sivabenepoivediamo", "reaper-scripts", "sivabenepoivediamo"
 INDEX_NAME = "sivabenepoivediamo-scripts"
-CATEGORIES = {"rhythmlab.lua": "MIDI"}
+CATEGORIES = {"rhythmlab.lua": "MIDI", "contrapunctum.lua": "MIDI"}
 DEFAULT_CATEGORY = "Scripts"
 
 
