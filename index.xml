@@ -1,5 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <index version="1" name="sivabenepoivediamo-scripts">
+  <category name="Scripts">
+    <reapack name="contrapunctum.lua" type="script" desc="Contrapunctum - counterpoint generator (ReaImGui)">
+      <metadata><description><![CDATA[{\rtf1\ansi\deff0 Port of the "contrapunctum" web app to REAPER.\par
+Write melodies in a step sequencer (or import them from MIDI items / time\par
+selection / regions), derive counterpoint voices from any other voice\par
+(inversion, retrograde, degree/octave shift, rhythm + duration scaling,\par
+delay) and render them as MIDI items on tracks, with optional project regions.\par
+Imported MIDI can be quantized to the project scale or transposed from another key/scale\par
+(logic ported from musicpp quantize_transpose.h).\par
+Each voice becomes an item exactly one cycle long with loop-source on: extend it in REAPER to loop it.\par
+Your moves/extensions of generated items are kept when you re-generate.\par
+Requires: ReaImGui (ReaTeam Extensions repository on ReaPack).}]]></description></metadata>
+      <version name="1.3.1" author="sivabenepoivediamo" time="2026-12-07T19:58:14Z">
+        <changelog><![CDATA[new: contrapunctum.lua]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/9605d21ee214cf70f091a05c64da2851b986d54c/contrapunctum.lua</source>
+      </version>
+    </reapack>
+  </category>
   <category name="MIDI">
     <reapack name="rhythmlab.lua" type="script" desc="rhythmlab - modular rhythm pattern generator for MIDI items">
       <metadata><description><![CDATA[{\rtf1\ansi\deff0 Port of the rhythmlab web app to REAPER (ReaScript / Lua + ReaImGui).\par
