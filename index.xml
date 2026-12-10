@@ -46,6 +46,23 @@ Requires ReaImGui (ReaPack > Browse packages > "ReaImGui").}]]></description></m
       </version>
     </reapack>
   </category>
+  <category name="Scripts">
+    <reapack name="melodythesaurus.lua" type="script" desc="melodythesaurus - melodic pattern generator (ReaImGui)">
+      <metadata><description><![CDATA[{\rtf1\ansi\deff0 Implementation of Nicolas Slonimsky's "Thesaurus of Scales and Melodic Patterns" (1947).\par
+Builds a melody from a base pattern (equal divisions of one or more octaves) and\par
+13 operations that add neighbour notes around it (interpolation, ultrapolation,\par
+infrapolation and their combinations). The result is mirrored into a cycle, can be\par
+reshaped with permutation, inversion and retrograde on any range of steps, and can\par
+get a harmony voice (rotational, fixed shape or autochordal chords) and an arpeggio.\par
+Every voice is written as a looping MIDI item on its own track: extend it in REAPER\par
+to loop it. Your moves/extensions of generated items are kept when you re-generate.\par
+Requires: ReaImGui (ReaTeam Extensions repository on ReaPack).}]]></description></metadata>
+      <version name="1.0.1" author="sivabenepoivediamo" time="2026-12-10T07:49:40Z">
+        <changelog><![CDATA[feat: melodythesaurus.lua]]></changelog>
+        <source main="main">https://raw.githubusercontent.com/sivabenepoivediamo/reaper-scripts/0c74452f7b396924872585857559d38a50e7ef76/melodythesaurus.lua</source>
+      </version>
+    </reapack>
+  </category>
   <metadata>
     <description><![CDATA[{\rtf1\ansi
 ReaScripts for REAPER: small tools that edit MIDI items, envelopes and automation.\par
